@@ -481,6 +481,9 @@ function vQuiz(){
 /* ---------- 動き ---------- */
 const VIEWS={make:vMake,size:vSize,calc:vCalc,quiz:vQuiz};
 const fk=el=>[el.dataset.act,el.dataset.k,el.dataset.v,el.dataset.i].join('|');
+let KB=false;
+addEventListener('keydown',()=>{KB=true},true);
+addEventListener('pointerdown',()=>{KB=false},true);
 function render(){
   const ae=document.activeElement,k=ae&&ae.dataset&&ae.dataset.act&&view.contains(ae)?fk(ae):null;
   document.body.classList.toggle('show',!!S.ui.show);
@@ -490,7 +493,7 @@ function render(){
   if(S.quiz&&S.quiz.lv!==LV)S.quiz=null;
   for(const b of document.querySelectorAll('nav button')){b.hidden=!L.tabs.includes(b.dataset.v);b.setAttribute('aria-selected',String(b.dataset.v===S.tab))}
   view.innerHTML=VIEWS[S.tab]();
-  if(k)for(const el of view.querySelectorAll('[data-act]'))if(fk(el)===k){el.focus();break}
+  if(k&&KB)for(const el of view.querySelectorAll('[data-act]'))if(fk(el)===k){el.focus();break}
 }
 function act(t){
   const a=t.dataset.act,k=t.dataset.k||'',v=t.dataset.v,i=+t.dataset.i,[o,p]=k.split('.');
