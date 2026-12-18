@@ -273,7 +273,7 @@ function fig(sh,d,st,o={}){
 }
 
 /* ---------- state ---------- */
-const S={tab:'make',make:{shape:'tape',d:5,m:3,w:1,unit:'m',hatch:false,lab:true,dec:true,exp:false,ff:true,moto:false},cmp:{n1:3,d1:4,n2:5,d2:4,w:2,dec:true,exp:false},add:{op:'+',d:5,a:2,b:1,shape:'masu',bad:false,exp:false},ui:{set:false,show:false,mb:false},quiz:null};
+const S={tab:'make',make:{shape:'tape',d:5,m:3,w:1,unit:'m',hatch:false,lab:true,dec:true,exp:false,ff:true,moto:false},cmp:{n1:3,d1:4,n2:5,d2:4,w:2,dec:true,exp:false,two:true},add:{op:'+',d:5,a:2,b:1,shape:'masu',bad:false,exp:false},ui:{set:false,show:false,mb:false},quiz:null};
 const TABS=['make','size','calc','quiz'];
 const ALLQ=['read','read','paint','line','line','cmp','cmp','calc','calc','unit'];
 const LEVELS={part1:{tabs:['make','quiz'],q:['read','read','read','read','paint','paint','paint','unit','unit','unit']},
@@ -345,20 +345,22 @@ function reason(x,y){
   return `数直線で 右にあるほうが 大きいよ。`;
 }
 function vSize(){
-  const C=S.cmp,x=[C.n1,C.d1],y=[C.n2,C.d2],va=C.n1/C.d1,vb=C.n2/C.d2,sg=Math.abs(va-vb)<1e-9?'=':va>vb?'>':'<',w=(va>1||vb>1)?2:C.w;
+  const C=S.cmp,two=C.two!==false,x=[C.n1,C.d1],y=[C.n2,C.d2],va=C.n1/C.d1,vb=C.n2/C.d2,sg=Math.abs(va-vb)<1e-9?'=':va>vb?'>':'<',w=(va>1||(two&&vb>1))?2:C.w;
   const dz=(n,d)=>n>0&&n%d===0?`<span class="int" style="font-size:.6em">＝ ${n/d}</span>`:d===10?`<span style="font-size:.5em;color:var(--mute)">（${fmt(n/10)}）</span>`:'';
   const one=(n,d)=>n===0?'<span class="nm">0</span>':F(n,d);
+  const solo=(n,d)=>n>0&&n%d===0?` <span class="sg">=</span> <span class="nm int">${n/d}</span>`:d===10&&n>0&&C.dec?` <span class="sg">=</span> <span class="nm int">${fmt(n/10)}</span>`:'';
   return `<div class="stage">
   <div class="figbox">
-    <div class="eq">${one(C.n1,C.d1)}${dz(C.n1,C.d1)} <span class="sg">${sg}</span> ${one(C.n2,C.d2)}${dz(C.n2,C.d2)}</div>
+    <div class="eq">${two?`${one(C.n1,C.d1)}${dz(C.n1,C.d1)} <span class="sg">${sg}</span> ${one(C.n2,C.d2)}${dz(C.n2,C.d2)}`:`${one(C.n1,C.d1)}${solo(C.n1,C.d1)}`}</div>
     <div class="cmpk"><span class="dot" style="background:var(--nl)"></span>${nline(C.d1,C.n1,{w,lab:true,seg:true,pt:true,dec:C.dec,act:'c1'})}
-    <span class="dot" style="background:var(--c3)"></span>${nline(C.d2,C.n2,{w,lab:true,seg:true,pt:true,col:'var(--c3)',dec:C.dec,act:'c2'})}</div>
-    ${C.exp?`<p class="note">${reason(C.n1===0?0:x,C.n2===0?0:y)}</p>
-    ${C.d1===10||C.d2===10?`<p class="note c2">${F(1,10)} ＝ 0.1　分母が10の分数は小数で${'<ruby>表<rt>あらわ</rt></ruby>'}せるよ。小数第一${RB('位','い')}は「${F(1,10)}の${RB('位','くらい')}」。</p>`:''}`:''}
+    ${two?`<span class="dot" style="background:var(--c3)"></span>${nline(C.d2,C.n2,{w,lab:true,seg:true,pt:true,col:'var(--c3)',dec:C.dec,act:'c2'})}`:''}</div>
+    ${C.exp?`${two?`<p class="note">${reason(C.n1===0?0:x,C.n2===0?0:y)}</p>`:''}
+    ${C.d1===10||(two&&C.d2===10)?`<p class="note c2">${F(1,10)} ＝ 0.1　分母が10の分数は小数で${'<ruby>表<rt>あらわ</rt></ruby>'}せるよ。小数第一${RB('位','い')}は「${F(1,10)}の${RB('位','くらい')}」。</p>`:''}`:''}
   </div>
   <div class="side">
     <div><div class="lbl">上の分数（オレンジ）</div><div class="row">${stp('分子','cmp.n1',C.n1)}${stp('分母','cmp.d1',C.d1)}</div></div>
-    <div><div class="lbl">下の分数（青）</div><div class="row">${stp('分子','cmp.n2',C.n2)}${stp('分母','cmp.d2',C.d2)}</div></div>
+    <div><div class="row" style="align-items:center"><span class="lbl" style="margin:0">下の分数（青）</span><button data-act="tog" data-k="cmp.two" aria-pressed="${two}">${two?'青をかくす':'青を見せる'}</button></div>
+      ${two?`<div class="row">${stp('分子','cmp.n2',C.n2)}${stp('分母','cmp.d2',C.d2)}</div>`:''}</div>
     ${setBtn()}
     ${setPanel(`<div class="row">${tg('説明','cmp.exp',C.exp)}${tg('分母10のとき小数も書く','cmp.dec',C.dec)}</div>
       ${seg('数直線','cmp.w',[[1,'0〜1'],[2,'0〜2']],w)}
@@ -496,7 +498,7 @@ function act(t){
   switch(a){
     case 'tab':S.tab=v;break;
     case 'set':S[o][p]=v===''||isNaN(+v)?v:+v;if(k==='make.shape')S.make.unit={tape:'m',masu:'L'}[v]||'';break;
-    case 'tog':S[o][p]=!S[o][p];break;
+    case 'tog':S[o][p]=!S[o][p];if(k==='cmp.two'&&!S.cmp.two&&S.cmp.n1<=S.cmp.d1)S.cmp.w=1;break;
     case 'step':S[o][p]+= +v;break;
     case 'mk':S.make.m=S.make.m===i+1?i:i+1;break;
     case 'mkl':S.make.m=i;break;
@@ -504,7 +506,7 @@ function act(t){
     case 'c2':S.cmp.n2=i;break;
     case 'all':S.make.m=S.make.d*S.make.w;break;
     case 'zero':S.make.m=0;break;
-    case 'pre':{const r=PRE[i];Object.assign(S.cmp,{n1:r[0],d1:r[1],n2:r[2],d2:r[3]});break}
+    case 'pre':{const r=PRE[i];Object.assign(S.cmp,{n1:r[0],d1:r[1],n2:r[2],d2:r[3],two:true});break}
     case 'one':S.add.a=S.add.d;break;
     case 'qs':S.quiz=newQuiz(lvl().q);break;
     case 'qr':S.quiz=newQuiz(q.wrong,true);break;
