@@ -1,0 +1,536 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>分数たんけん</title>
+<meta name="claude:search" content="小学3年生の算数「分数」を図で学ぶための教材アプリ。テープ図・1Lます・ピザ・四角・六角形・数直線で分母と分子を自由に変えて分数の図をつくり、大きさくらべや小数との関係、同じ分母のたし算・ひき算を図で示せる。毎回数値が変わる10問のランダムクイズつき。黄色を基調にした大きな文字と図の、電子黒板やChromebook向けのデザイン。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=BIZ+UDPGothic:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#15141a);--ink:light-dark(#1d1b26,#f2efe8);--mute:light-dark(#5b5866,#b5b0bf);
+--sun:light-dark(#ffc83d,#2b2414);--panel:light-dark(#fff6d8,#211f28);--line:light-dark(#1d1b26,#e9e4da);
+--empty:light-dark(#ffffff,#2a2833);--tape:light-dark(#ffd23f,#e3b62a);--water:light-dark(#59b3ee,#3d97d6);
+--pizza:light-dark(#f4743b,#ff8a55);--choco:light-dark(#8b5a3c,#b07a55);--crust:light-dark(#f2be6a,#9a7130);--hex:light-dark(#9b87f5,#a898ff);
+--nl:light-dark(#e8590c,#ff7a2e);--c2:light-dark(#ff5d8f,#ff7aa5);--c3:light-dark(#2f7fdc,#5ea6ff);
+--ok:light-dark(#1f9d55,#4fd08a);--ng:light-dark(#d6336c,#ff6b9a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:17px/1.6 "BIZ UDPGothic","Hiragino Kaku Gothic ProN","Meiryo",sans-serif;overflow-x:clip}
+.band{padding-block:clamp(16px,2.4vw,32px);padding-left:max(4vw,16px);padding-right:max(4vw,16px)}
+.in{max-width:1240px;margin:0 auto}
+header{background:var(--sun);padding-block:14px}
+header .in{display:flex;flex-wrap:wrap;align-items:center;gap:10px 20px}
+h1{font-size:clamp(30px,4vw,42px);line-height:1.05;margin:0;font-weight:700}
+nav{display:flex;flex-wrap:wrap;gap:8px;flex:1}
+button{font:inherit;color:inherit;cursor:pointer;min-height:46px;border-radius:999px;border:2px solid var(--line);background:var(--empty);padding:4px 18px;font-weight:700;touch-action:manipulation}
+@media(hover:hover){button:hover{background:var(--panel)}[data-act].pc:hover{opacity:.82}}
+svg,label{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+button:focus-visible,[tabindex]:focus-visible{outline:4px solid var(--c3);outline-offset:3px}
+nav button{font-size:18px}
+nav button[aria-selected=true],.seg button[aria-pressed=true],button.main{background:var(--ink);color:var(--bg)}
+button:disabled{cursor:default}
+#full{margin-left:auto}
+main{padding-top:20px}
+.stage{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);gap:clamp(16px,2.5vw,32px);align-items:start}
+@media(max-width:880px){.stage{grid-template-columns:minmax(0,1fr)}}
+.figbox{background:var(--panel);border-radius:22px;padding:clamp(14px,2vw,26px);display:grid;gap:14px;align-content:center;min-height:380px}
+.side{display:grid;gap:14px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.lbl{font-weight:700;font-size:15px;color:var(--mute);width:100%;margin-bottom:-4px}
+.seg{display:flex;flex-wrap:wrap;gap:6px}
+.seg button{padding:4px 14px}
+.st{display:inline-flex;align-items:center;gap:6px}
+.st button{width:48px;padding:0;font-size:24px;line-height:1}
+.st output{min-width:2.2em;text-align:center;font-size:26px;font-weight:700}
+.chk{display:inline-flex;align-items:center;gap:8px;min-height:44px;font-weight:700;cursor:pointer}
+.chk input{width:22px;height:22px;accent-color:var(--nl)}
+.pic{display:block;width:100%;height:auto;overflow:visible}
+.multi{display:flex;flex-wrap:wrap;gap:16px;justify-content:center;align-items:flex-end}
+.multi .pz,.multi .hx{width:min(100%,300px)}
+.multi .ms{width:min(44%,240px)}
+.ops{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:6px 14px}
+.ops .multi{flex:none}
+.ops .multi .pz{width:170px}
+.ops .multi .ms{width:120px}
+.ops .multi .ch{width:190px!important}
+@media(max-width:600px){.ops .multi .pz{width:120px}.ops .multi .ms{width:90px}.ops .multi .ch{width:130px!important}}
+.ops .op{font-size:44px;font-weight:700}
+.hint{margin:0;text-align:center;color:var(--mute);font-size:15px}
+.fr{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;line-height:1.08;margin:0 .08em}
+.fr>span:first-child{border-bottom:.08em solid currentColor;padding:0 .18em}
+.un{margin-left:.06em}
+.nm{display:inline-block;vertical-align:middle}
+.int{color:var(--ink);white-space:nowrap}
+.read{background:var(--bg);border:2px solid var(--line);border-radius:20px;padding:16px 18px}
+.big{display:flex;align-items:center;gap:14px;font-size:clamp(56px,8vw,92px);font-weight:700;color:var(--nl);line-height:1}
+.big .tags{display:grid;gap:30px;font-size:15px;color:var(--mute);line-height:1.2}
+.read p{margin:.5em 0 0;font-size:19px}
+.read p:first-child{margin-top:0}
+.figfr{justify-content:center;font-size:clamp(48px,6vw,76px)}
+.read b{color:var(--nl);font-size:1.15em}
+.eq{font-size:clamp(34px,5vw,54px);font-weight:700;text-align:center;line-height:1.1}
+.eq .sg{color:var(--nl);display:inline-block;min-width:1.2em}
+.box{display:inline-block;border:3px solid var(--c3);border-radius:8px;width:1.2em;height:1.2em;vertical-align:middle}
+.note{background:var(--bg);border-left:6px solid var(--nl);border-radius:10px;padding:10px 14px;margin:0;font-size:18px}
+.note.c2{border-color:var(--c2)}
+.cmpk{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 12px;align-items:center}
+.dot{width:18px;height:18px;border-radius:50%;display:inline-block}
+.quiz{max-width:980px;margin:0 auto;display:grid;gap:16px}
+.qhead{display:flex;align-items:center;gap:14px;font-weight:700}
+.bar{flex:1;height:14px;border-radius:9px;background:var(--panel);overflow:hidden}
+.bar i{display:block;height:100%;background:var(--nl)}
+.qp{font-size:clamp(22px,2.6vw,28px);font-weight:700;margin:0;text-align:center}
+.chs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+@media(max-width:600px){.chs{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.chs button{min-height:92px;border-radius:18px;font-size:36px}
+.chs button.ok{background:var(--ok);color:#fff;border-color:var(--ok)}
+.chs button.ng{background:var(--ng);color:#fff;border-color:var(--ng)}
+.fb{border-radius:18px;padding:14px 18px;font-size:19px;background:var(--panel)}
+.fb>b{font-size:26px;margin-right:8px}
+.fb.ok>b{color:var(--ok)}.fb.ng>b{color:var(--ng)}
+.fb .pic,.fb .multi{margin-top:10px}
+.center{text-align:center}
+.cta{font-size:24px;min-height:64px;padding:6px 36px}
+.stars{display:flex;justify-content:center;gap:10px}
+.stars svg{width:72px;height:72px}
+.kinds{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;padding:0;margin:0;list-style:none}
+.kinds li{background:var(--panel);border-radius:14px;padding:12px 14px;font-weight:700}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+@media(max-width:700px){.two{grid-template-columns:minmax(0,1fr)}}
+.moto{background:var(--panel);border-radius:22px;padding:18px 20px;margin-top:20px}
+.moto h3{margin:0 0 8px;font-size:21px}
+ruby rt{font-size:.5em}
+.tg[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.setb{border-style:dashed}
+.setp{background:var(--panel);border-radius:18px;padding:14px;display:grid;gap:12px}
+#showbar{position:fixed;top:12px;right:12px;z-index:5;display:none;gap:8px}
+body.show #showbar{display:flex}
+#expb[hidden],#motob[hidden]{display:none}
+body.show .moto.big{display:grid;align-content:center;justify-items:center;gap:18px;margin:0;min-height:calc(100vh - 24px);box-sizing:border-box;padding:56px 24px 24px}
+.moto.big h3{font-size:clamp(24px,3vw,38px);margin:0}
+.moto.big .stk{width:min(100%,120vh);display:grid;gap:20px}
+.moto.big p{font-size:clamp(20px,2.4vw,30px);margin:.2em 0 0}
+.moto.big .hint{font-size:clamp(18px,2vw,26px);text-align:center}
+body.show .figbox:has(>.read){grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);align-items:center}
+body.show .figbox:has(>.read)>*{grid-column:1}
+body.show .figbox>.read{grid-column:2;grid-row:1/span 2;align-self:center}
+body.show .tags span{font-size:clamp(16px,1.8vw,24px)}
+body.show .figbox .read p{font-size:clamp(20px,2.4vw,30px)}
+body.show .figbox .note{font-size:clamp(20px,2.2vw,28px)}
+body.show header,body.show .side,body.show .moto{display:none}
+body.show main{padding:12px 0 0!important}body.show main .in{padding-bottom:12px}
+body.show .stage{grid-template-columns:minmax(0,1fr)}
+body.show .figbox{min-height:calc(100vh - 24px)}
+body.show .multi .pz,body.show .multi .hx{width:min(100%,52vh)}
+body.show .multi .ms{width:min(44%,28vh)}
+body.show .multi .ch{width:min(100%,80vh)!important}
+body.show .figfr{font-size:min(10vw,15vh)}
+body.show .figbox{padding:16px;gap:6px}
+body.show .eq{font-size:clamp(44px,7vw,80px)}
+/* svg */
+.pc{cursor:default}
+[data-act].pc,[data-act].hz{cursor:pointer}
+.np,.sf{pointer-events:none}
+.sf text{font-family:inherit;font-weight:700}
+.br{fill:none;stroke:var(--ink);stroke-dasharray:4 4;stroke-width:1.6}
+.lb{font-size:20px;font-weight:700;fill:var(--ink);paint-order:stroke;stroke:var(--panel);stroke-width:7px;stroke-linejoin:round;font-family:inherit}
+.lb.dc{font-size:15px}
+.dl{stroke:var(--line);stroke-width:2;stroke-dasharray:6 5}
+.sl{stroke:var(--line);stroke-width:3.5}
+.fr0{fill:none;stroke:var(--line);stroke-width:3.5}
+.fl{stroke:var(--line);stroke-width:1.2;stroke-dasharray:3 4;opacity:.5;pointer-events:none}
+.tk{stroke:var(--line);stroke-width:2.5}
+.cup{fill:none;stroke:var(--line);stroke-width:4;stroke-linejoin:round;stroke-linecap:round}
+.pzp{stroke:var(--line);stroke-width:2.5;stroke-linejoin:round}
+.crust{fill:var(--crust);stroke:var(--line);stroke-width:2.5}
+.chb{fill:var(--empty);stroke:var(--line);stroke-width:3}
+.chp{stroke:var(--line);stroke-width:2}
+.ax{stroke:var(--line);stroke-width:4;stroke-linecap:round}
+.sg2{stroke-width:9;stroke-linecap:round}
+.arw{fill:var(--nl)}
+.arc{fill:none;stroke-width:2.4;stroke-dasharray:5 4}
+.hz{fill:transparent}
+.pt{stroke:var(--bg);stroke-width:3}
+@media(prefers-reduced-motion:no-preference){.bar i{transition:width .3s}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<pattern id="ht" width="9" height="9" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="9" style="stroke:var(--line)" stroke-width="2.2" opacity=".55"/></pattern>
+<pattern id="rm" width="10" height="10" patternUnits="userSpaceOnUse" patternTransform="rotate(-45)"><rect width="10" height="10" style="fill:var(--empty)"/><line x1="0" y1="0" x2="0" y2="10" style="stroke:var(--mute)" stroke-width="3"/></pattern>
+</defs></svg>
+<header class="band"><div class="in">
+<h1>分数たんけん</h1>
+<nav aria-label="がめん">
+<button data-act="tab" data-v="make">図をつくる</button>
+<button data-act="tab" data-v="size">大きさ・小数</button>
+<button data-act="tab" data-v="calc">たし算・ひき算</button>
+<button data-act="tab" data-v="quiz">クイズ</button>
+</nav>
+<button id="full" data-act="full">大きく見せる</button>
+</div></header>
+<div id="showbar"><button id="motob" data-act="tog" data-k="ui.mb" aria-pressed="false">もとの大きさがかわると？</button><button id="expb" data-act="tog" data-k="make.exp" aria-pressed="false">説明を見る</button><button id="back" data-act="full">もとの画面にもどる</button></div>
+<main class="band"><div class="in" id="view">読みこみ中…</div></main>
+<script>
+{
+const R=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+const shuf=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const fmt=x=>String(Math.round(x*10)/10);
+const TB='<ruby>等分<rt>とうぶん</rt></ruby>';
+const F=(n,d,u='')=>`<span class="fr"><span>${n}</span><span>${d}</span></span>${u?`<span class="un">${u}</span>`:''}`;
+const V=x=>Array.isArray(x)?F(x[0],x[1]):`<span class="nm">${x}</span>`;
+const COL={tape:'var(--tape)',masu:'var(--water)',pizza:'var(--pizza)',choco:'var(--choco)',hexa:'var(--hex)',line:'var(--nl)'};
+const RB=(k,r)=>`<ruby>${k}<rt>${r}</rt></ruby>`;
+const fillOf=(s,sh)=>s===1?COL[sh]:s===2?'var(--c2)':s===3?'url(#rm)':(sh==='masu'?'transparent':'var(--empty)');
+const stOf=(m,t,c=1)=>Array.from({length:t},(_,i)=>i<m?c:0);
+const f1=x=>x.toFixed(1);
+const sf=(x,y,n,d,fs,c='var(--ink)')=>{const hw=fs*(.3*Math.max(String(n).length,String(d).length)+.2);return `<g class="sf" font-size="${f1(fs)}" style="fill:${c};stroke:${c}"><text x="${f1(x)}" y="${f1(y-fs*.2)}" text-anchor="middle" stroke="none">${n}</text><line x1="${f1(x-hw)}" x2="${f1(x+hw)}" y1="${f1(y)}" y2="${f1(y)}" stroke-width="${f1(Math.max(1.6,fs*.08))}"/><text x="${f1(x)}" y="${f1(y+fs*.9)}" text-anchor="middle" stroke="none">${d}</text></g>`};
+const hit=(o,i)=>o.act?` data-act="${o.act}" data-i="${i}" tabindex="0" role="button" aria-label="${i+1}こ分にする"`:'';
+const labCol=(v,sh)=>v===1&&(sh==='pizza'||sh==='choco')?'#fff':'var(--ink)';
+
+function tape(d,st,o={}){
+  const n=st.length,w=n/d,W=680,x0=14,L=(W-28)*(o.sc||1),pw=L/n,h=o.h||72,top=o.brace?48:8,u=o.unit||'';
+  let s=`<svg viewBox="0 0 ${W} ${top+h+10}" class="pic tp" role="img" aria-label="テープ図">`;
+  if(o.brace){const bl=o.bl||(k=>`1${u}`);for(let k=0;k<(o.bw||w);k++){const bw=L/(o.bw||w),a=x0+k*bw,b=a+bw,mx=(a+b)/2;s+=`<path d="M${f1(a)},${top-4} Q${f1(mx)},${top-42} ${f1(b)},${top-4}" class="br"/><text x="${f1(mx)}" y="${top-17}" text-anchor="middle" class="lb">${bl(k)}</text>`}}
+  st.forEach((v,i)=>{s+=`<rect x="${f1(x0+i*pw)}" y="${top}" width="${f1(pw+.6)}" height="${h}" class="pc" style="fill:${fillOf(v,'tape')}"${hit(o,i)}/>`});
+  if(o.hatch)s+=`<rect x="${x0}" y="${top}" width="${f1(pw)}" height="${h}" fill="url(#ht)" class="np"/>`;
+  for(let i=1;i<n;i++){const x=f1(x0+i*pw);s+=`<line x1="${x}" x2="${x}" y1="${top}" y2="${top+h}" class="${i%d||o.bw?'dl':'sl'} np"/>`}
+  s+=`<rect x="${x0}" y="${top}" width="${f1(L)}" height="${h}" class="fr0 np"/>`;
+  if(o.lab&&pw>=40)st.forEach((v,i)=>{s+=sf(x0+(i+.5)*pw,top+h/2,1,d,Math.min(22,pw*.36))});
+  return s+'</svg>';
+}
+function masu(d,st,o={}){
+  const x0=34,y0=44,cw=116,ch=230,W=180,H=y0+ch+12,lh=ch/d,off=o.off||0;
+  let s=`<svg viewBox="0 0 ${W} ${H}" class="pic ms" role="img" aria-label="1Lます">`;
+  st.forEach((v,i)=>{const y=y0+ch-(i+1)*lh;s+=`<rect x="${x0}" y="${f1(y)}" width="${cw}" height="${f1(lh+.6)}" class="pc" style="fill:${fillOf(v,'masu')}"${hit(o,off+i)}/>`});
+  if(o.hatch&&off===0)s+=`<rect x="${x0}" y="${f1(y0+ch-lh)}" width="${cw}" height="${f1(lh)}" fill="url(#ht)" class="np"/>`;
+  for(let i=1;i<d;i++){const y=f1(y0+ch-i*lh);s+=`<line x1="${x0}" x2="${x0+cw}" y1="${y}" y2="${y}" class="fl"/><line x1="${x0}" x2="${x0+14}" y1="${y}" y2="${y}" class="tk np"/>`}
+  s+=`<line x1="${x0}" x2="${x0+14}" y1="${y0}" y2="${y0}" class="tk np"/><text x="${x0-6}" y="${y0+7}" class="lb np" text-anchor="end">1L</text>`;
+  if(o.lab&&lh>=30)for(let i=0;i<d;i++)s+=sf(x0+cw/2,y0+ch-(i+.5)*lh,1,d,Math.min(22,lh*.4));
+  s+=`<path d="M${x0},${y0-22} V${y0+ch} H${x0+cw} V${y0-22}" class="cup np"/>`;
+  return s+'</svg>';
+}
+function pizza(d,st,o={}){
+  const c=150,r=126,off=o.off||0,P=(a,rr)=>[c+rr*Math.cos(a),c+rr*Math.sin(a)],ang=i=>i/d*2*Math.PI-Math.PI/2;
+  const path=i=>{const [x0,y0]=P(ang(i),r),[x1,y1]=P(ang(i+1),r);return `M${c},${c}L${f1(x0)},${f1(y0)}A${r},${r} 0 0 1 ${f1(x1)},${f1(y1)}Z`};
+  let s=`<svg viewBox="0 0 300 300" class="pic pz" role="img" aria-label="ピザ"><circle cx="${c}" cy="${c}" r="${r+12}" class="crust"/>`;
+  st.forEach((v,i)=>{s+=`<path d="${path(i)}" class="pc pzp" style="fill:${fillOf(v,'pizza')}"${hit(o,off+i)}/>`});
+  if(o.hatch&&off===0)s+=`<path d="${path(0)}" fill="url(#ht)" class="np"/>`;
+  if(o.lab&&d<=10)st.forEach((v,i)=>{const [lx,ly]=P(ang(i+.5),r*.62);s+=sf(lx,ly,1,d,d<=4?26:d<=6?22:17,labCol(v,'pizza'))});
+  return s+'</svg>';
+}
+const GRID={2:[1,2],3:[1,3],4:[2,2],5:[1,5],6:[2,3],7:[1,7],8:[2,4],9:[3,3],10:[2,5],11:[1,11],12:[3,4]};
+function choco(d,st,o={}){
+  const [rows,cols]=GRID[d],cs=Math.min(70,320/cols),off=o.off||0,W=cols*cs+16,H=rows*cs+16;
+  let s=`<svg viewBox="0 0 ${f1(W)} ${f1(H)}" class="pic ch" style="width:min(100%,${Math.round(W*1.5)}px)" role="img" aria-label="四角">`;
+  s+=`<rect x="3" y="3" width="${f1(W-6)}" height="${f1(H-6)}" rx="10" class="chb"/>`;
+  st.forEach((v,i)=>{const rr=Math.floor(i/cols),cc=i%cols;s+=`<rect x="${f1(8+cc*cs+3)}" y="${f1(8+rr*cs+3)}" width="${f1(cs-6)}" height="${f1(cs-6)}" rx="6" class="pc chp" style="fill:${fillOf(v,'choco')}"${hit(o,off+i)}/>`});
+  if(o.hatch&&off===0)s+=`<rect x="11" y="11" width="${f1(cs-6)}" height="${f1(cs-6)}" rx="6" fill="url(#ht)" class="np"/>`;
+  if(o.lab&&cs>=44)st.forEach((v,i)=>{const rr=Math.floor(i/cols),cc=i%cols;s+=sf(8+(cc+.5)*cs,8+(rr+.5)*cs,1,d,Math.min(20,cs*.3),labCol(v,'choco'))});
+  return s+'</svg>';
+}
+function hexa(d,st,o={}){
+  const c=150,r=132,off=o.off||0,P=k=>{const a=(k*60-120)*Math.PI/180;return [c+r*Math.cos(a),c+r*Math.sin(a)]};
+  const path=i=>{const [x0,y0]=P(i),[x1,y1]=P(i+1);return `M${c},${c}L${f1(x0)},${f1(y0)}L${f1(x1)},${f1(y1)}Z`};
+  let s=`<svg viewBox="0 0 300 300" class="pic hx" role="img" aria-label="六角形">`;
+  st.forEach((v,i)=>{s+=`<path d="${path(i)}" class="pc pzp" style="fill:${fillOf(v,'hexa')}"${hit(o,off+i)}/>`});
+  if(o.hatch&&off===0)s+=`<path d="${path(0)}" fill="url(#ht)" class="np"/>`;
+  s+=`<path d="M${[0,1,2,3,4,5].map(k=>P(k).map(f1).join(',')).join('L')}Z" class="fr0 np"/>`;
+  if(o.lab)st.forEach((v,i)=>{const [x0,y0]=P(i),[x1,y1]=P(i+1);s+=sf((c+x0+x1)/3,(c+y0+y1)/3,1,d,22)});
+  return s+'</svg>';
+}
+function nline(d,m,o={}){
+  const w=o.w||1,tot=d*w,W=680,x0=34,x1=W-34,L=x1-x0,sp=L/tot,y=o.top||74,H=y+(o.arcs?92:58);
+  const X=k=>x0+k*sp;
+  let s=`<svg viewBox="0 0 ${W} ${H}" class="pic nl" role="img" aria-label="数直線">`;
+  s+=`<line x1="${x0}" x2="${x1+18}" y1="${y}" y2="${y}" class="ax np"/>`;
+  if(o.seg&&m>0)s+=`<line x1="${x0}" x2="${f1(X(m))}" y1="${y}" y2="${y}" class="sg2 np" style="stroke:${o.col||'var(--nl)'}"/>`;
+  for(let k=0;k<=tot;k++){const mj=k%d===0,xx=f1(X(k));
+    s+=`<line x1="${xx}" x2="${xx}" y1="${y-(mj?16:9)}" y2="${y+(mj?16:9)}" class="tk np"/>`;
+    if(mj)s+=`<text x="${xx}" y="${y+40}" class="lb np" text-anchor="middle">${k/d}</text>`;
+    else if(o.dec&&d===10)s+=`<text x="${xx}" y="${y+38}" class="lb dc np" text-anchor="middle">${fmt(k/10)}</text>`;
+    if(o.lab&&k>0&&sp>=28)s+=sf(X(k),y-40,k,d,Math.min(18,sp*.5),o.pt&&k===m?(o.col||'var(--nl)'):mj?'var(--mute)':'var(--ink)');
+  }
+  if(o.arcs)o.arcs.forEach(a=>{const xa=X(a.f),xb=X(a.t),mx=(xa+xb)/2,up=a.up?-1:1;
+    s+=`<path d="M${f1(xa)},${y} Q${f1(mx)},${y+up*64} ${f1(xb)},${y}" class="arc np" style="stroke:${a.col}"/>`;
+    s+=a.lab==='?'?`<text x="${f1(mx)}" y="${up<0?y-40:y+66}" class="lb np" text-anchor="middle" style="fill:${a.col}">？</text>`:sf(mx,up<0?y-48:y+58,a.lab[0],a.lab[1],19,a.col)});
+  if(o.pt&&m!=null)s+=`<circle cx="${f1(X(m))}" cy="${y}" r="11" class="pt np" style="fill:${o.col||'var(--nl)'}"/>`;
+  if(o.arrow!=null){const xa=X(o.arrow);s+=`<path d="M${f1(xa)},${y+12} l-12,17 h7 v20 h10 v-20 h7 z" class="arw np"/>`}
+  if(o.act)for(let k=0;k<=tot;k++)s+=`<rect x="${f1(X(k)-sp/2)}" y="${y-66}" width="${f1(sp)}" height="96" class="hz" data-act="${o.act}" data-i="${k}" tabindex="0" role="button" aria-label="${k}目もり"/>`;
+  return s+'</svg>';
+}
+function fig(sh,d,st,o={}){
+  if(sh==='tape')return tape(d,st,o);
+  if(sh==='line')return nline(d,st.filter(v=>v===1).length,{...o,w:st.length/d,seg:true,pt:true});
+  const fn=sh==='pizza'?pizza:sh==='masu'?masu:sh==='hexa'?hexa:choco;let out='';
+  for(let k=0;k*d<st.length;k++)out+=fn(d,st.slice(k*d,k*d+d),{...o,off:k*d});
+  return `<div class="multi">${out}</div>`;
+}
+
+/* ---------- state ---------- */
+const S={tab:'make',make:{shape:'tape',d:5,m:3,w:1,unit:'m',hatch:false,lab:true,dec:true,exp:false,ff:true,moto:false},cmp:{n1:3,d1:4,n2:5,d2:4,w:2,dec:true,exp:false},add:{op:'+',d:5,a:2,b:1,shape:'masu',bad:false,exp:false},ui:{set:false,show:false,mb:false},quiz:null};
+const TABS=['make','size','calc','quiz'];
+const ALLQ=['read','read','paint','line','line','cmp','cmp','calc','calc','unit'];
+const LEVELS={part1:{tabs:['make','quiz'],q:['read','read','read','read','paint','paint','paint','unit','unit','unit']},
+  part2:{tabs:['make','size','quiz'],q:['read','read','paint','paint','unit','line','line','line','cmp','cmp']},
+  part3:{tabs:TABS,q:ALLQ}};
+const readLV=()=>{const h=location.hash.slice(1);return LEVELS[h]?h:''};
+let LV=readLV();
+const lvl=()=>LEVELS[LV]||{tabs:TABS,q:ALLQ};
+const DEC=()=>LV!=='part1';
+const view=document.getElementById('view');
+function fix(){
+  const c=(v,a,b)=>Math.max(a,Math.min(b,Math.round(+v||0)));
+  const M=S.make;M.d=M.shape==='hexa'?6:c(M.d,2,12);M.w=M.w==2?2:1;M.m=c(M.m,0,M.d*M.w);
+  const C=S.cmp;C.d1=c(C.d1,2,12);C.d2=c(C.d2,2,12);C.w=C.w==2?2:1;C.n1=c(C.n1,0,2*C.d1);C.n2=c(C.n2,0,2*C.d2);
+  const A=S.add;A.d=c(A.d,2,12);if(A.op==='+'){A.a=c(A.a,1,A.d-1);A.b=c(A.b,1,A.d-A.a)}else{A.op='-';A.a=c(A.a,2,A.d);A.b=c(A.b,1,A.a-1)}
+}
+const seg=(lab,k,opts,cur)=>`<div><div class="lbl">${lab}</div><div class="seg" role="group" aria-label="${lab}">${opts.map(([v,t])=>`<button data-act="set" data-k="${k}" data-v="${v}" aria-pressed="${String(v)===String(cur)}">${t}</button>`).join('')}</div></div>`;
+const stp=(lab,k,val)=>`<div class="st"><span class="lbl" style="width:auto;margin:0 4px 0 0">${lab}</span><button data-act="step" data-k="${k}" data-v="-1" aria-label="${lab}を1へらす">−</button><output>${val}</output><button data-act="step" data-k="${k}" data-v="1" aria-label="${lab}を1ふやす">＋</button></div>`;
+const chk=(lab,k,on)=>`<label class="chk"><input type="checkbox" data-act="tog" data-k="${k}" ${on?'checked':''}>${lab}</label>`;
+const SHAPES=[['tape','テープ'],['masu','Lます'],['pizza','ピザ'],['choco','四角'],['line','数直線']];
+const MSHAPES=[...SHAPES.slice(0,4),['hexa','六角形'],SHAPES[4]];
+const tg=(lab,k,on)=>`<button class="tg" data-act="tog" data-k="${k}" aria-pressed="${!!on}">${lab}</button>`;
+const setBtn=()=>`<div><button class="setb" data-act="tog" data-k="ui.set" aria-expanded="${!!S.ui.set}">${S.ui.set?'せっていをとじる':'せってい'}</button></div>`;
+const setPanel=inner=>S.ui.set?`<div class="setp">${inner}</div>`:'';
+
+/* ---------- 図をつくる ---------- */
+function vMake(){
+  const M=S.make,{shape,d,m,w}=M,u=shape==='masu'?'L':shape==='tape'||shape==='line'?M.unit:'',t=d*w;
+  const pic=shape==='line'?nline(d,m,{w,act:'mkl',lab:M.lab,seg:true,pt:true,dec:M.dec&&DEC()}):fig(shape,d,stOf(m,t),{act:'mk',hatch:M.hatch,lab:M.lab,brace:true,unit:u});
+  const base=shape==='pizza'?'ピザ1まい':shape==='choco'?'四角1つ':shape==='hexa'?'六角形1つ':`1${u}`;
+  let lines=m===0?[`<p>まだ色がぬられていないよ。</p>`]:[
+    `<p>${base}を ${d}${TB}した1つ分は ${F(1,d,u)}</p>`,
+    `<p>${F(1,d,u)} の <b>${m}</b>こ分で ${F(m,d,u)}</p>`];
+  if(m===d)lines.push(`<p class="note">${F(d,d)} ＝ 1　分母と分子が同じだと 1 になるよ</p>`);
+  if(m>d)lines.push(`<p class="note">1（${F(d,d)}）より ${F(1,d)} の ${m-d}こ分 大きい分数</p>`);
+  if(d===10&&m&&DEC())lines.push(`<p>小数で${'<ruby>表<rt>あらわ</rt></ruby>'}すと <b>${fmt(m/10)}</b>${u}</p>`);
+  const big=m===0?`<span class="nm">0</span>`:F(m,d);
+  if(S.ui.show&&S.ui.mb){const mu=M.unit,mw=mu==='L'?'かさ':mu==='m'?'長さ':'大きさ',ex=M.exp;
+    return `<div class="moto big"><h3>もとの大きさがかわると？</h3><div class="stk">
+    <div>${tape(4,[1,0,0,0],{brace:true,unit:mu,sc:.5,lab:M.lab})}${ex?`<p>1${mu}を4${TB}した1つ分は ${F(1,4,mu)}</p>`:''}</div>
+    <div>${tape(4,[1,0,0,0],{brace:true,bw:2,bl:()=>'1'+mu,unit:mu,lab:M.lab})}${ex?`<p>2${mu}を4${TB}した1つ分は ${F(1,4,mu)}ではなく ${F(1,2,mu)}</p>`:''}</div></div>
+    ${ex?`<p class="hint">どちらも「ぜんたいの ${F(1,4)}」だけど、もとの${mw}がちがうので${mw}もちがう。</p>`:''}</div>`}
+  return `<div class="stage">
+  <div class="figbox">${pic}${M.ff?`<div class="big figfr">${big}<span style="font-size:.4em">${u}</span>${m>0&&m%d===0?`<span class="int">＝ ${m/d}<span style="font-size:.4em">${u}</span></span>`:''}${M.exp?`<div class="tags"><span>← 分子（いくつ分）</span><span>← 分母（いくつに${TB}）</span></div>`:''}</div>`:''}${M.exp&&S.ui.show?`<div class="read">${lines.join('')}</div>`:''}</div>
+  <div class="side">
+    ${seg('図の形','make.shape',MSHAPES,shape)}
+    <div class="row">${shape==='hexa'?`<span class="st"><span class="lbl" style="width:auto;margin:0 4px 0 0">分母</span><output>6</output></span>`:stp('分母','make.d',d)}${stp('分子','make.m',m)}</div>
+    ${setBtn()}
+    ${setPanel(`<div class="row">${tg('1つ分の分数','make.lab',M.lab)}${shape!=='line'?tg(`1つ分に${RB('斜線','しゃせん')}`,'make.hatch',M.hatch):''}${tg('図の下の分数','make.ff',M.ff)}${tg('説明','make.exp',M.exp)}</div>
+      ${seg('どこまでかくか','make.w',[[1,'1まで'],[2,'2まで']],w)}
+      ${shape==='tape'||shape==='line'?seg('たんい','make.unit',[['','なし'],['m','m'],['L','L']],M.unit):''}
+      <div class="row">${shape==='line'&&d===10&&DEC()?tg('小数も書く','make.dec',M.dec):''}${tg('もとの大きさがかわると？','make.moto',M.moto)}</div>
+      <div class="row"><button data-act="all">ぜんぶぬる</button><button data-act="zero">0にする</button></div>`)}
+    ${M.exp?`<div class="read">${lines.join('')}</div>`:''}
+  </div></div>
+  ${M.moto?(()=>{const mu=M.unit,mw=mu==='L'?'かさ':mu==='m'?'長さ':'大きさ';return `<div class="moto"><h3>もとの大きさがかわると？</h3>
+  <div class="two"><div>${tape(4,[1,0,0,0],{brace:true,unit:mu,sc:.5})}<p>1${mu}を4${TB}した1つ分は ${F(1,4,mu)}</p></div>
+  <div>${tape(4,[1,0,0,0],{brace:true,bw:2,bl:()=>'1'+mu,unit:mu})}<p>2${mu}を4${TB}した1つ分は ${F(1,4,mu)}ではなく ${F(1,2,mu)}</p></div></div>
+  <p class="hint" style="text-align:left">どちらも「ぜんたいの ${F(1,4)}」だけど、もとの${mw}がちがうので${mw}もちがう。</p></div>`})():''}`;
+}
+
+/* ---------- 大きさ・小数 ---------- */
+const PRE=[[2,3,1,3],[4,9,5,9],[3,8,2,8],[0,2,1,2],[6,6,5,6],[7,5,5,5],[2,10,5,10],[8,10,11,10]];
+function reason(x,y){
+  const A=Array.isArray;
+  if(A(x)&&A(y)&&x[1]===y[1])return `分母が同じ分数は、${F(1,x[1])} のいくつ分かで くらべられるよ。分子の ${x[0]} と ${y[0]} をくらべよう。`;
+  if(x===0||y===0)return `0 は何もないこと。${F(1,A(x)?x[1]:y[1])} が1こでもあれば 0 より大きいよ。`;
+  if(x===1||y===1){const o=A(x)?x:y;return o[0]===o[1]?`分母と分子が同じ分数は 1 と同じ大きさ（${F(o[0],o[1])} ＝ 1）。`:o[0]>o[1]?`分子が分母より大きい分数は 1 より大きいよ。`:`分子が分母より小さい分数は 1 より小さいよ。`}
+  return `数直線で 右にあるほうが 大きいよ。`;
+}
+function vSize(){
+  const C=S.cmp,x=[C.n1,C.d1],y=[C.n2,C.d2],va=C.n1/C.d1,vb=C.n2/C.d2,sg=Math.abs(va-vb)<1e-9?'=':va>vb?'>':'<',w=(va>1||vb>1)?2:C.w;
+  const dz=(n,d)=>n>0&&n%d===0?`<span class="int" style="font-size:.6em">＝ ${n/d}</span>`:d===10?`<span style="font-size:.5em;color:var(--mute)">（${fmt(n/10)}）</span>`:'';
+  const one=(n,d)=>n===0?'<span class="nm">0</span>':F(n,d);
+  return `<div class="stage">
+  <div class="figbox">
+    <div class="eq">${one(C.n1,C.d1)}${dz(C.n1,C.d1)} <span class="sg">${sg}</span> ${one(C.n2,C.d2)}${dz(C.n2,C.d2)}</div>
+    <div class="cmpk"><span class="dot" style="background:var(--nl)"></span>${nline(C.d1,C.n1,{w,lab:true,seg:true,pt:true,dec:C.dec,act:'c1'})}
+    <span class="dot" style="background:var(--c3)"></span>${nline(C.d2,C.n2,{w,lab:true,seg:true,pt:true,col:'var(--c3)',dec:C.dec,act:'c2'})}</div>
+    ${C.exp?`<p class="note">${reason(C.n1===0?0:x,C.n2===0?0:y)}</p>
+    ${C.d1===10||C.d2===10?`<p class="note c2">${F(1,10)} ＝ 0.1　分母が10の分数は小数で${'<ruby>表<rt>あらわ</rt></ruby>'}せるよ。小数第一${RB('位','い')}は「${F(1,10)}の${RB('位','くらい')}」。</p>`:''}`:''}
+  </div>
+  <div class="side">
+    <div><div class="lbl">上の分数（オレンジ）</div><div class="row">${stp('分子','cmp.n1',C.n1)}${stp('分母','cmp.d1',C.d1)}</div></div>
+    <div><div class="lbl">下の分数（青）</div><div class="row">${stp('分子','cmp.n2',C.n2)}${stp('分母','cmp.d2',C.d2)}</div></div>
+    ${setBtn()}
+    ${setPanel(`<div class="row">${tg('説明','cmp.exp',C.exp)}${tg('分母10のとき小数も書く','cmp.dec',C.dec)}</div>
+      ${seg('数直線','cmp.w',[[1,'0〜1'],[2,'0〜2']],w)}
+      <div><div class="lbl">やってみよう</div><div class="seg">${PRE.map((p,i)=>`<button data-act="pre" data-i="${i}">${p[0]===0?'0':p[0]+'/'+p[1]} と ${p[2]}/${p[3]}</button>`).join('')}</div></div>`)}
+  </div></div>`;
+}
+
+/* ---------- たし算・ひき算 ---------- */
+function calcFig(sh,d,a,b,pl){
+  const r=pl?a+b:a-b,u=sh==='masu'?'L':sh==='tape'?'m':'';
+  if(sh==='line'){const arcs=pl?[{f:0,t:a,lab:[a,d],col:'var(--nl)'},{f:a,t:r,lab:[b,d],col:'var(--c2)'},{f:0,t:r,lab:[r,d],col:'var(--ink)',up:1}]:[{f:0,t:a,lab:[a,d],col:'var(--nl)',up:1},{f:r,t:a,lab:[b,d],col:'var(--c2)'},{f:0,t:r,lab:[r,d],col:'var(--ink)'}];
+    return nline(d,null,{arcs,top:96})}
+  if(sh==='tape'){const st=Array.from({length:d},(_,i)=>pl?(i<a?1:i<r?2:0):(i<r?1:i<a?3:0));return tape(d,st,{brace:true,unit:u})}
+  const one=st=>fig(sh,d,st,{});
+  if(pl)return `<div class="ops">${one(stOf(a,d))}<span class="op">+</span>${one(stOf(b,d,2))}<span class="op">=</span>${one(Array.from({length:d},(_,i)=>i<a?1:i<r?2:0))}</div>`;
+  return `<div class="ops">${one(Array.from({length:d},(_,i)=>i<r?1:i<a?3:0))}<span class="op">→</span>${one(stOf(r,d))}</div>`;
+}
+function vCalc(){
+  const A=S.add,{op,d,a,b,shape}=A,pl=op==='+',r=pl?a+b:a-b,o=pl?'+':'−';
+  const left=!pl&&a===d?`<span class="nm">1</span> ${o} ${F(b,d)} = ${F(d,d)} ${o} ${F(b,d)}`:`${F(a,d)} ${o} ${F(b,d)}`;
+  const eq=`${left} = ${F(r,d)}${r===d?' = <span class="nm">1</span>':''}`;
+  const u=shape==='masu'?'L':shape==='tape'?'m':'';
+  let bad='';
+  if(pl&&A.bad)bad=`<div class="note c2"><b>${F(a,d)} + ${F(b,d)} = ${F(a+b,2*d)}</b> としてしまうと…？
+    <div class="ops">${fig('masu',d,Array.from({length:d},(_,i)=>i<a?1:i<r?2:0))}<span class="op">と</span>${fig('masu',2*d,stOf(a+b,2*d))}</div>
+    左が本当の答え ${F(r,d)}L、右が ${F(a+b,2*d)}L。たしたのに へっている！ 分母は「1つ分の大きさ」なので たさないよ。</div>`;
+  return `<div class="stage">
+  <div class="figbox"><div class="eq">${eq}</div>${calcFig(shape,d,a,b,pl)}
+    ${A.exp?`<p class="note">${F(1,d)} が（${a} ${o} ${b}）こで <b>${r}</b>こ。だから ${F(r,d)}${u}${r===d?`（＝1${u}）`:''}<br>分母はそのままで、分子だけ${pl?'たす':'ひく'}よ。</p>
+    ${!pl&&a===d?`<p class="note c2">1 を ${F(d,d)} と考えると、${F(1,d)} のいくつ分で計算できるね。</p>`:''}`:''}
+    ${bad}</div>
+  <div class="side">
+    ${seg('計算','add.op',[['+','たし算'],['-','ひき算']],op)}
+    <div class="row">${stp('分母','add.d',d)}</div>
+    <div class="row">${stp(pl?'たされる数の分子':'ひかれる数の分子','add.a',a)}</div>
+    <div class="row">${stp(pl?'たす数の分子':'ひく数の分子','add.b',b)}</div>
+    ${setBtn()}
+    ${setPanel(`${seg('図','add.shape',SHAPES,shape)}
+      <div class="row">${tg('説明','add.exp',A.exp)}${pl?tg(`まちがい${RB('例','れい')}（分母もたす）`,'add.bad',A.bad):`<button data-act="one">1 からひく</button>`}</div>`)}
+  </div></div>`;
+}
+
+/* ---------- クイズ ---------- */
+const key=x=>Array.isArray(x)?x.join('/'):String(x);
+function chs(ans,c){
+  const ok=x=>!Array.isArray(x)||(x[0]>=1&&x[1]>=2&&x[0]<=2*x[1]&&x[1]<=20);
+  const out=[ans],seen=new Set([key(ans)]);
+  for(const x of shuf(c.slice())){if(out.length>=4)break;if(ok(x)&&!seen.has(key(x))){seen.add(key(x));out.push(x)}}
+  let g=0;while(out.length<4&&g++<80){const dd=Array.isArray(ans)?ans[1]:R(3,9),x=[R(1,dd+1),pick([dd,dd+1,dd+2])];if(ok(x)&&!seen.has(key(x))){seen.add(key(x));out.push(x)}}
+  shuf(out);return {ch:out,a:out.findIndex(x=>key(x)===key(ans))};
+}
+function mkQ(t){
+  if(t==='read'){const sh=pick(['tape','tape','masu','masu','pizza','choco']),d=sh==='pizza'||sh==='choco'?pick([2,3,4,5,6,8]):R(3,10);let w=1,m=R(1,d-1);if(sh==='tape'&&Math.random()<.35){w=2;m=R(d+1,2*d-1)}
+    const unit=sh==='tape'?'m':sh==='masu'?'L':'';return {t,sh,d,m,w,unit,...chs([m,d],[[d-m,d],[m,d-m],[m,d+1],[m+1,d],[m-1,d],[1,d],[m,w*d+d],[d,m]])}}
+  if(t==='paint'){const sh=pick(['tape','masu','tape','masu','pizza','choco']),d=sh==='pizza'||sh==='choco'?pick([3,4,5,6,8]):R(3,10);return {t,sh,d,m:R(1,d),unit:sh==='tape'?'m':sh==='masu'?'L':''}}
+  if(t==='line'){const d=pick([3,4,5,6,8,10,10]),w=pick([1,2]);let m;do{m=R(1,d*w-1)}while(m%d===0);
+    if(d===10&&Math.random()<.6)return {t,d,w,m,dec:true,...chs(fmt(m/10),[fmt((m+1)/10),fmt((m-1)/10),String(m)])};
+    return {t,d,w,m,...chs([m,d],[[m+1,d],[m-1,d],[m,d+1],[1,d],[m,w*d],[m,d-1]])}}
+  if(t==='cmp'){const k=R(0,3);let x,y;
+    if(k===0){const d=R(3,10),a=R(1,d-1);let b=R(1,d-1);if(Math.random()<.85)while(b===a)b=R(1,d-1);x=[a,d];y=[b,d]}
+    else if(k===1){const d=R(2,9);x=0;y=[R(1,d-1),d]}
+    else if(k===2){const d=R(2,9);x=1;y=[d,d]}
+    else{const d=R(3,9);x=[pick([R(1,d-1),R(d+1,2*d-1)]),d];y=1}
+    if(k>0&&Math.random()<.5)[x,y]=[y,x];
+    const v=z=>Array.isArray(z)?z[0]/z[1]:z,s=Math.abs(v(x)-v(y))<1e-9?'=':v(x)>v(y)?'>':'<';
+    return {t,x,y,ch:['>','<','='],a:['>','<','='].indexOf(s)}}
+  if(t==='calc'){const op=pick(['+','-']),d=R(3,10);let a,b;
+    if(op==='+'){a=R(1,d-1);b=R(1,d-a)}else if(Math.random()<.35){a=d;b=R(1,d-1)}else{a=R(2,d-1);b=R(1,a-1)}
+    const r=op==='+'?a+b:a-b,ans=r===d?1:[r,d];
+    const c=op==='+'?[[a+b,2*d],[r-1,d],[r+1,d],[r,d+1],[r,2*d]]:[[a+b,d],[r+1,d],[r-1,d],[b,d],[r,2*d]];
+    return {t,op,d,a,b,r,...chs(ans,c.filter(x=>!(x[0]===x[1])))}}
+  const d=R(3,10);if(Math.random()<.5){const k=R(2,d+2);return {t:'unit',d,k,rev:0,...chs([k,d],[[1,k*d],[k,d+k],[d,k],[1,d],[k+1,d]])}}
+  const k=R(2,d);return {t:'unit',d,k,rev:1,...chs([1,d],[[k,d],[1,k],[d,k],[k,d*k]])};
+}
+function newQuiz(types,retry){return {qs:shuf(types.slice()).map(mkQ),i:0,score:0,ans:null,pm:0,wrong:[],lv:LV,retry:!!retry}}
+const KINDS={read:'色のついたところは何m？何L？',paint:'その大きさだけ色をぬろう',unit:'1/9を5こ集めた数は？',line:'数直線の↑を分数や小数で',cmp:`□に入る等号・${RB('不','ふ')}等号`,calc:'たし算・ひき算'};
+function cmpFig(x,y){
+  const A=Array.isArray,d1=A(x)?x[1]:A(y)?y[1]:2,d2=A(y)?y[1]:d1,n1=A(x)?x[0]:x*d1,n2=A(y)?y[0]:y*d2,w=(n1>d1||n2>d2)?2:1;
+  return nline(d1,n1,{w,lab:true,seg:true,pt:true})+nline(d2,n2,{w,lab:true,seg:true,pt:true,col:'var(--c3)'});
+}
+function expl(Q,A){
+  const q=S.quiz,o=Q.op==='+'?'+':'−';
+  switch(Q.t){
+    case 'read':{const base=Q.sh==='pizza'?'ピザ1まい':Q.sh==='choco'?'四角1つ':`1${Q.unit}`;return `${base}を ${Q.d}${TB}した1つ分は ${F(1,Q.d,Q.unit)}。その ${Q.m}こ分で ${F(Q.m,Q.d,Q.unit)}。${Q.m>Q.d?`1${Q.unit}より長いね。`:''}`}
+    case 'paint':return `${F(Q.m,Q.d,Q.unit)} は ${F(1,Q.d,Q.unit)} の ${Q.m}こ分。${A.ok?'':`ぬったのは ${q.pm}こ分だったよ。正しくはこう：`+fig(Q.sh,Q.d,stOf(Q.m,Q.d),{brace:true,unit:Q.unit})}`;
+    case 'line':return `0から1までを ${Q.d}${TB}しているから、1目もりは ${F(1,Q.d)}${Q.dec?'（0.1）':''}。↑は ${Q.m}目もり目なので ${Q.dec?`<b>${fmt(Q.m/10)}</b>`:F(Q.m,Q.d)}。`+nline(Q.d,Q.m,{w:Q.w,lab:true,seg:true,pt:true,dec:Q.dec});
+    case 'cmp':return `${V(Q.x)} ${Q.ch[Q.a]} ${V(Q.y)}　${reason(Q.x,Q.y)}`+cmpFig(Q.x,Q.y);
+    case 'calc':return `${F(1,Q.d)} が（${Q.a} ${o} ${Q.b}）こで ${Q.r}こ。だから ${F(Q.r,Q.d)}${Q.r===Q.d?' ＝ 1':''}。分母はそのままで、分子だけ計算するよ。${Q.op==='-'&&Q.a===Q.d?`1 は ${F(Q.d,Q.d)} と考えよう。`:''}`+calcFig('masu',Q.d,Q.a,Q.b,Q.op==='+');
+    default:return Q.rev?`${F(Q.k,Q.d)} は ${F(1,Q.d)} の ${Q.k}こ分。`:`${F(1,Q.d)} を ${Q.k}こ集めると ${F(Q.k,Q.d)}。`;
+  }
+}
+function star(on){return `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l2.9 6.6 7.1.6-5.4 4.7 1.6 7L12 17.3 5.8 21l1.6-7L2 9.2l7.1-.6z" style="fill:${on?'var(--tape)':'var(--panel)'};stroke:var(--line)" stroke-width="1.2" stroke-linejoin="round"/></svg>`}
+function vQuiz(){
+  const q=S.quiz;
+  if(!q)return `<div class="quiz center"><p class="qp">分数クイズ（10問）</p><p>毎回ちがう数で出題されます。</p>
+    <ul class="kinds">${[...new Set(lvl().q)].map(t=>`<li>${KINDS[t]}</li>`).join('')}</ul>
+    <div><button class="main cta" data-act="qs">はじめる</button></div></div>`;
+  if(q.i>=q.qs.length){const n=q.score,T=q.qs.length,r=n/T,st=r>=.9?3:r>=.6?2:r>=.3?1:0,wn=q.wrong.length;
+    return `<div class="quiz center"><p class="qp">${q.retry?'やり直しの':''}けっか</p><div class="stars">${[0,1,2].map(i=>star(i<st)).join('')}</div>
+    <p style="font-size:44px;font-weight:700;margin:0">${n} / ${T}</p><p>${n===T?'ぜんぶせいかい！すごい！':r>=.6?'よくできました！':'もういちど ちょうせんしてみよう！'}</p>
+    <div class="row" style="justify-content:center">${wn?`<button class="main cta" data-act="qr">まちがえた問題をやり直す（${wn}問）</button>`:''}<button class="cta" data-act="qs">新しい10問</button></div></div>`}
+  const Q=q.qs[q.i],A=q.ans,o=Q.op==='+'?'+':'−';
+  let p='',pic='';
+  if(Q.t==='read'){p=Q.sh==='tape'?'色のついたところの長さは何mですか。':Q.sh==='masu'?'水のかさは何Lですか。':'色のついたところは、ぜんたいの何分の何ですか。';pic=fig(Q.sh,Q.d,stOf(Q.m,Q.d*Q.w),{brace:true,unit:Q.unit})}
+  else if(Q.t==='paint'){p=`${F(Q.m,Q.d,Q.unit)} だけ色をぬりましょう。`;pic=fig(Q.sh,Q.d,stOf(q.pm,Q.d),{act:A?null:'qp',brace:true,unit:Q.unit})}
+  else if(Q.t==='line'){p=`↑が${'<ruby>表<rt>あらわ</rt></ruby>'}す数を${Q.dec?'小数':'分数'}でかくと？`;pic=nline(Q.d,null,{w:Q.w,arrow:Q.m})}
+  else if(Q.t==='cmp'){p=`□にあてはまる等号・${RB('不','ふ')}等号はどれですか。`;pic=`<div class="eq">${V(Q.x)} <span class="box"></span> ${V(Q.y)}</div>`}
+  else if(Q.t==='calc'){p='次の計算をしましょう。';pic=`<div class="eq">${Q.a===Q.d?'<span class="nm">1</span>':F(Q.a,Q.d)} ${o} ${F(Q.b,Q.d)} = ？</div>`}
+  else{p=Q.rev?`□を ${Q.k}こ集めた数は ${F(Q.k,Q.d)} です。□は？`:`${F(1,Q.d)} を ${Q.k}こ集めた数は？`;pic=''}
+  const choices=Q.t==='paint'?`<div class="center">${A?'':`<button class="main cta" data-act="qc">こたえあわせ</button>`}</div>`:
+    `<div class="chs">${Q.ch.map((c,j)=>`<button data-act="qa" data-i="${j}" class="${A?(j===Q.a?'ok':j===A.p?'ng':''):''}" ${A?'disabled':''}>${V(c)}</button>`).join('')}</div>`;
+  const fb=A?`<div class="fb ${A.ok?'ok':'ng'}"><b>${A.ok?'せいかい！':'ざんねん'}</b>${A.ok?'':`こたえは ${Q.t==='paint'?F(Q.m,Q.d,Q.unit)+' のぶんだけ':V(Q.ch[Q.a])}。`}<br>${expl(Q,A)}</div>
+    <div class="center"><button class="main cta" data-act="qn">${q.i+1<q.qs.length?'つぎの問題へ':'けっかを見る'}</button></div>`:'';
+  return `<div class="quiz"><div class="qhead"><span>${q.i+1} / ${q.qs.length}問</span><span class="bar"><i style="width:${q.i/q.qs.length*100}%"></i></span><span>せいかい ${q.score}</span></div>
+  <p class="qp">${p}</p>${pic?`<div class="figbox" style="min-height:0">${pic}</div>`:''}${choices}${fb}</div>`;
+}
+
+/* ---------- 動き ---------- */
+const VIEWS={make:vMake,size:vSize,calc:vCalc,quiz:vQuiz};
+const fk=el=>[el.dataset.act,el.dataset.k,el.dataset.v,el.dataset.i].join('|');
+function render(){
+  const ae=document.activeElement,k=ae&&ae.dataset&&ae.dataset.act&&view.contains(ae)?fk(ae):null;
+  document.body.classList.toggle('show',!!S.ui.show);
+  {const mb=document.getElementById('motob');mb.hidden=S.tab!=='make';mb.textContent=S.ui.mb?'図にもどる':'もとの大きさがかわると？';mb.setAttribute('aria-pressed',String(!!S.ui.mb))}
+  {const ek={make:'make.exp',size:'cmp.exp',calc:'add.exp'}[S.tab],eb=document.getElementById('expb');eb.hidden=!ek;if(ek){const on=!!ek.split('.').reduce((o,k)=>o[k],S);eb.dataset.k=ek;eb.textContent=on?'説明をかくす':'説明を見る';eb.setAttribute('aria-pressed',String(on))}}
+  const L=lvl();if(!L.tabs.includes(S.tab))S.tab=L.tabs[0];
+  if(S.quiz&&S.quiz.lv!==LV)S.quiz=null;
+  for(const b of document.querySelectorAll('nav button')){b.hidden=!L.tabs.includes(b.dataset.v);b.setAttribute('aria-selected',String(b.dataset.v===S.tab))}
+  view.innerHTML=VIEWS[S.tab]();
+  if(k)for(const el of view.querySelectorAll('[data-act]'))if(fk(el)===k){el.focus();break}
+}
+function act(t){
+  const a=t.dataset.act,k=t.dataset.k||'',v=t.dataset.v,i=+t.dataset.i,[o,p]=k.split('.');
+  const q=S.quiz,Q=q&&q.qs[q.i];
+  switch(a){
+    case 'tab':S.tab=v;break;
+    case 'set':S[o][p]=v===''||isNaN(+v)?v:+v;if(k==='make.shape')S.make.unit={tape:'m',masu:'L'}[v]||'';break;
+    case 'tog':S[o][p]=!S[o][p];break;
+    case 'step':S[o][p]+= +v;break;
+    case 'mk':S.make.m=S.make.m===i+1?i:i+1;break;
+    case 'mkl':S.make.m=i;break;
+    case 'c1':S.cmp.n1=i;break;
+    case 'c2':S.cmp.n2=i;break;
+    case 'all':S.make.m=S.make.d*S.make.w;break;
+    case 'zero':S.make.m=0;break;
+    case 'pre':{const r=PRE[i];Object.assign(S.cmp,{n1:r[0],d1:r[1],n2:r[2],d2:r[3]});break}
+    case 'one':S.add.a=S.add.d;break;
+    case 'qs':S.quiz=newQuiz(lvl().q);break;
+    case 'qr':S.quiz=newQuiz(q.wrong,true);break;
+    case 'qa':if(!q.ans){const ok=i===Q.a;q.ans={p:i,ok};if(ok)q.score++;else q.wrong.push(Q.t)}break;
+    case 'qp':if(!q.ans)q.pm=q.pm===i+1?i:i+1;break;
+    case 'qc':if(!q.ans){const ok=q.pm===Q.m;q.ans={p:-1,ok};if(ok)q.score++;else q.wrong.push(Q.t)}break;
+    case 'qn':q.i++;q.ans=null;q.pm=0;break;
+    case 'full':{S.ui.show=!S.ui.show;S.ui.mb=false;try{const r=S.ui.show?(!document.fullscreenElement&&document.documentElement.requestFullscreen()):(document.fullscreenElement&&document.exitFullscreen());r&&r.catch&&r.catch(()=>{})}catch(e){}scrollTo(0,0);break}
+    default:return;
+  }
+  fix();render();
+}
+document.addEventListener('click',e=>{const t=e.target.closest('[data-act]');if(t&&t.tagName!=='INPUT')act(t)});
+document.addEventListener('change',e=>{const t=e.target.closest('input[data-act]');if(t)act(t)});
+document.addEventListener('keydown',e=>{const t=e.target;if((e.key==='Enter'||e.key===' ')&&t.getAttribute&&t.getAttribute('role')==='button'&&t.dataset.act){e.preventDefault();act(t)}});
+addEventListener('hashchange',()=>{LV=readLV();render()});
+let wasFull=false;
+document.addEventListener('fullscreenchange',()=>{const f=!!document.fullscreenElement;if(wasFull&&!f&&S.ui.show){S.ui.show=false;render()}wasFull=f});
+const start=d=>{
+  if(d&&d.make){for(const n of ['make','cmp','add','ui'])Object.assign(S[n],d[n]||{});S.ui.show=false;S.quiz=d.quiz&&d.quiz.wrong?d.quiz:null;if(TABS.includes(d.tab))S.tab=d.tab}
+  fix();render();
+};
+const hot=window.claude&&window.claude.hot;
+if(hot&&hot.snapshot)hot.snapshot(()=>S);
+hot&&hot.ready?hot.ready(start):start(hot&&hot.data||{});
+}
+</script>
+</body>
+</html>
